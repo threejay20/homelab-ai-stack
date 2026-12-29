@@ -1,33 +1,33 @@
 # AI Command Center
 
 > A homelab AI platform that runs on one laptop: local LLMs, RAG, a test suite, monitoring and security controls, plus an optional AWS Bedrock path. It runs locally for free and deploys to AWS when I want it to.
-
-![AI Command Center](docs/architecture.png)
-
----
-
-## What This Demonstrates
-
-I built this to work through the whole AI infrastructure stack on hardware I own: local model serving, RAG, multi-agent orchestration, tests, monitoring, Google Workspace integration, Bedrock Guardrails and a voice UI. Each local piece has an AWS managed-service counterpart:
-
-| Local Implementation | AWS Equivalent |
-|---|---|
-| Ollama + llama3.2:3b | Bedrock InvokeModel |
-| Qdrant + LangChain RAG | Bedrock Knowledge Bases |
-| 6-agent async pipeline | Bedrock Agents + Action Groups |
-| Bedrock Guardrails | Amazon Bedrock Guardrails |
-| pytest + GitHub Actions | SageMaker Pipelines |
-| MLflow + PostgreSQL | SageMaker Experiments |
-| Prometheus + Grafana | CloudWatch + Managed Grafana |
-| Evidently AI | SageMaker Model Monitor |
-| APScheduler morning briefing | Amazon EventBridge |
-| ECS Fargate + S3 + CloudFront | Production AWS stack |
-
----
-
-## Architecture
-
-```
+>
+> ![AI Command Center](docs/architecture.png)
+>
+> ---
+>
+> ## What This Demonstrates
+>
+> I built this to work through the whole AI infrastructure stack on hardware I own: local model serving, RAG, multi-agent orchestration, tests, monitoring, Google Workspace integration, Bedrock Guardrails and a voice UI. Each local piece has an AWS managed-service counterpart:
+>
+> | Local Implementation | AWS Equivalent |
+> |---|---|
+> | Ollama + llama3.2:3b | Bedrock InvokeModel |
+> | Qdrant + LangChain RAG | Bedrock Knowledge Bases |
+> | 6-agent async pipeline | Bedrock Agents + Action Groups |
+> | Bedrock Guardrails | Amazon Bedrock Guardrails |
+> | pytest + GitHub Actions | SageMaker Pipelines |
+> | MLflow + PostgreSQL | SageMaker Experiments |
+> | Prometheus + Grafana | CloudWatch + Managed Grafana |
+> | Evidently AI | SageMaker Model Monitor |
+> | APScheduler morning briefing | Amazon EventBridge |
+> | ECS Fargate + S3 + CloudFront | Production AWS stack |
+>
+> ---
+>
+> ## Architecture
+>
+> ```
 +------------------------------------------------------------------+
 |                      AI COMMAND CENTER                            |
 |                                                                   |
@@ -69,6 +69,23 @@ I built this to work through the whole AI infrastructure stack on hardware I own
 |  +-------------------------------------------------------------+  |
 +------------------------------------------------------------------+
 ```
+
+---
+
+## Multi-Agent Layer and Live UI
+
+Six agents work together inside an animated isometric office I designed and built myself, not a scene from a course or template. You speak a question into the mic, Tribal Chief figures out who should handle it, walks over to that agent, waits for the result, then walks back and gives you the answer in Claude Haiku's voice.
+
+### Agents
+
+| Agent | Role | Color | Capability |
+|---|---|---|---|
+| Tribal Chief | Director | Blue | Plans the task, delegates, pulls the answer together, keeps conversation history |
+| Nezuko | Researcher | Pink | Semantic search across a RAG knowledge base |
+| Mikasa | Executor | Red | Docker container status and system metrics |
+| Levi | Security | Green | Live security audits: ports, API keys, auth enforcement |
+| Eren | DevOps | Amber | Service health endpoints and Prometheus targets |
+| Armin | Assistant | Purple | Google Calendar, Gmail, Drive, and Notion |
 
 ---
 
@@ -125,24 +142,26 @@ An animated isometric office with six character sprites, a separate ElevenLabs v
 
 ---
 
-## Multi-Agent Layer and Live UI
+## CI/CD
 
-Six agents work together inside an animated isometric office. You speak a question into the mic, Tribal Chief figures out who should handle it, walks over to that agent, waits for the result, then walks back and gives you the answer in Claude Haiku's voice.
+[![AI Eval Pipeline](https://github.com/threejay20/homelab-ai-stack/actions/workflows/ai-eval.yml/badge.svg)](https://github.com/threejay20/homelab-ai-stack/actions/workflows/ai-eval.yml)
 
-### Agents
+The workflow builds the Stage 1, 2 and 2.5 images and checks that the 32-test suite in `stage3/tests` collects. The tests themselves only run locally, against the running stack.
 
-| Agent | Role | Color | Capability |
-|---|---|---|---|
-| Tribal Chief | Director | Blue | Plans the task, delegates, pulls the answer together, keeps conversation history |
-| Nezuko | Researcher | Pink | Semantic search across a RAG knowledge base |
-| Mikasa | Executor | Red | Docker container status and system metrics |
-| Levi | Security | Green | Live security audits: ports, API keys, auth enforcement |
-| Eren | DevOps | Amber | Service health endpoints and Prometheus targets |
-| Armin | Assistant | Purple | Google Calendar, Gmail, Drive, and Notion |
+## Security
+
+| Control | Implementation |
+|---|---|
+| API authentication | X-API-Key header on all endpoints |
+| Container isolation | Docker socket proxy: read-only |
+| Content safety | AWS Bedrock Guardrails |
+| Port binding | Management services on 127.0.0.1 only |
+| Secret management | .env gitignored, .env.example provided |
+| Threat model | Documented in SECURITY.md |
 
 ---
 
-## Quick Start
+## Run It Yourself
 
 ### Prerequisites
 - Docker Desktop with WSL2 backend
@@ -180,10 +199,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}" | sort
 bash scripts/ingest_knowledge.sh
 ```
 
----
-
-## AWS Deployment
-
+### AWS Deployment
 ```bash
 # Deploy for demos
 bash scripts/aws-deploy.sh
@@ -191,13 +207,9 @@ bash scripts/aws-deploy.sh
 # Tear down to stop charges
 bash scripts/aws-teardown.sh
 ```
-
 Estimated cost: ~$0.05-0.10/hour while running. Tear down after demos.
 
----
-
-## AWS Bedrock
-
+### AWS Bedrock
 ```bash
 # Enable cloud LLM (Nova Micro + Claude Haiku 4.5)
 sed -i 's/USE_BEDROCK=false/USE_BEDROCK=true/' stage5/.env
@@ -207,27 +219,7 @@ cd stage5 && docker compose up -d
 sed -i 's/USE_BEDROCK=true/USE_BEDROCK=false/' stage5/.env
 cd stage5 && docker compose up -d
 ```
-
 Cost: ~$0.002 per query. Estimated $1-3/month for daily use.
-
----
-
-## CI/CD
-
-[![AI Eval Pipeline](https://github.com/threejay20/homelab-ai-stack/actions/workflows/ai-eval.yml/badge.svg)](https://github.com/threejay20/homelab-ai-stack/actions/workflows/ai-eval.yml)
-
-The workflow builds the Stage 1, 2 and 2.5 images and checks that the 32-test suite in `stage3/tests` collects. The tests themselves only run locally, against the running stack.
-
-## Security
-
-| Control | Implementation |
-|---|---|
-| API authentication | X-API-Key header on all endpoints |
-| Container isolation | Docker socket proxy: read-only |
-| Content safety | AWS Bedrock Guardrails |
-| Port binding | Management services on 127.0.0.1 only |
-| Secret management | .env gitignored, .env.example provided |
-| Threat model | Documented in SECURITY.md |
 
 ---
 
