@@ -1,8 +1,7 @@
 # AI Command Center
 
 > A homelab AI platform that runs on one laptop: local LLMs, RAG, a test suite, monitoring and security controls, plus an optional AWS Bedrock path. It runs locally for free and deploys to AWS when I want it to.
->
-> ![AI Command Center](docs/architecture.png)
+![AI Command Center](docs/architecture.png)
 >
 > ---
 >
