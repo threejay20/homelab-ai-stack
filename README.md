@@ -165,69 +165,67 @@ The workflow builds the Stage 1, 2 and 2.5 images and checks that the 32-test su
 
 ### Prerequisites
 - Docker Desktop with WSL2 backend
-- - 8GB+ RAM
-  - - ~10GB disk for models
-   
-    - ### Start
-   
-    - ```bash
-    cd ~/homelab
-    docker compose -f security/docker-compose.yml up -d
-    docker compose -f stage1/docker-compose.yml up -d
-    docker compose -f stage2/docker-compose.yml up -d
-    docker compose -f stage2.5/docker-compose.yml up -d
-    docker compose -f stage4/docker-compose.yml up -d
-    docker compose -f stage5/docker-compose.yml up -d
-    docker compose -f stage6/docker-compose.yml up -d
-    ```
+- 8GB+ RAM
+- ~10GB disk for models
 
-    ### Verify
-    ```bash
-    docker ps --format "table {{.Names}}\t{{.Status}}" | sort
-    ```
+### Start
+```bash
+cd ~/homelab
+docker compose -f security/docker-compose.yml up -d
+docker compose -f stage1/docker-compose.yml up -d
+docker compose -f stage2/docker-compose.yml up -d
+docker compose -f stage2.5/docker-compose.yml up -d
+docker compose -f stage4/docker-compose.yml up -d
+docker compose -f stage5/docker-compose.yml up -d
+docker compose -f stage6/docker-compose.yml up -d
+```
 
-    ### Access
-    | Service | URL | Credentials |
-    |---|---|---|
-    | AI Command Center UI | http://localhost:3001 |: |
-    | Grafana | http://localhost:3000 | Set in `stage4/.env` (`GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`) |
-    | MLflow | http://localhost:5000 |: |
-    | Portainer | http://localhost:9000 |: |
-    | Prometheus | http://localhost:9090 |: |
+### Verify
+```bash
+docker ps --format "table {{.Names}}\t{{.Status}}" | sort
+```
 
-    ### Ingest Knowledge Base
-    ```bash
-    bash scripts/ingest_knowledge.sh
-    ```
+### Access
+| Service | URL | Credentials |
+|---|---|---|
+| AI Command Center UI | http://localhost:3001 |: |
+| Grafana | http://localhost:3000 | Set in `stage4/.env` (`GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`) |
+| MLflow | http://localhost:5000 |: |
+| Portainer | http://localhost:9000 |: |
+| Prometheus | http://localhost:9090 |: |
 
-    ### AWS Deployment
-    ```bash
-    # Deploy for demos
-    bash scripts/aws-deploy.sh
+### Ingest Knowledge Base
+```bash
+bash scripts/ingest_knowledge.sh
+```
 
-    # Tear down to stop charges
-    bash scripts/aws-teardown.sh
-    ```
-    Estimated cost: ~$0.05-0.10/hour while running. Tear down after demos.
+### AWS Deployment
+```bash
+# Deploy for demos
+bash scripts/aws-deploy.sh
 
-    ### AWS Bedrock
-    ```bash
-    # Enable cloud LLM (Nova Micro + Claude Haiku 4.5)
-    sed -i 's/USE_BEDROCK=false/USE_BEDROCK=true/' stage5/.env
-    cd stage5 && docker compose up -d
+# Tear down to stop charges
+bash scripts/aws-teardown.sh
+```
+Estimated cost: ~$0.05-0.10/hour while running. Tear down after demos.
 
-    # Disable (back to local Ollama)
-    sed -i 's/USE_BEDROCK=true/USE_BEDROCK=false/' stage5/.env
-    cd stage5 && docker compose up -d
-    ```
-    Cost: ~$0.002 per query. Estimated $1-3/month for daily use.
+### AWS Bedrock
+```bash
+# Enable cloud LLM (Nova Micro + Claude Haiku 4.5)
+sed -i 's/USE_BEDROCK=false/USE_BEDROCK=true/' stage5/.env
+cd stage5 && docker compose up -d
 
-    ---
+# Disable (back to local Ollama)
+sed -i 's/USE_BEDROCK=true/USE_BEDROCK=false/' stage5/.env
+cd stage5 && docker compose up -d
+```
+Cost: ~$0.002 per query. Estimated $1-3/month for daily use.
 
-    ## Author
+---
 
-    **Justin**: Senior DevOps Engineer * Founder of Thirdmark
-    AWS Certified (CCP, SAA-C03)
+## Author
 
-    [GitHub](https://github.com/threejay20) * [LinkedIn](https://linkedin.com/in/justinjjohnson1)
-    
+**Justin**: Senior DevOps Engineer * Founder of Thirdmark
+AWS Certified (CCP, SAA-C03)
+
+[GitHub](https://github.com/threejay20) * [LinkedIn](https://linkedin.com/in/justinjjohnson1)
