@@ -164,9 +164,11 @@ The workflow builds the Stage 1, 2 and 2.5 images and checks that the 32-test su
 ## Run It Yourself
 
 ### Prerequisites
-- Docker Desktop with WSL2 backend
-- 8GB+ RAM
-- ~10GB disk for models
+<ul>
+  <li>Docker Desktop with WSL2 backend</li>li>
+<li>8GB+ RAM</li>li>
+<li>~10GB disk for models</li>li>
+</ul>ul>
 
 ### Start
 ```bash
@@ -229,3 +231,5 @@ Cost: ~$0.002 per query. Estimated $1-3/month for daily use.
 AWS Certified (CCP, SAA-C03)
 
 [GitHub](https://github.com/threejay20) * [LinkedIn](https://linkedin.com/in/justinjjohnson1)
+</li></li>
+</ul>
